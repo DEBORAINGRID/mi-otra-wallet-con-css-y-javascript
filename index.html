@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Wallet Digital (CLP)</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --primary-hover: #1e293b;
+            --background: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --success: #16a34a;
+            --danger: #dc2626;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+        }
+
+        h2, h3 {
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 5px;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Tarjeta de Saldo estilo Cuenta RUT / Banco */
+        .balance-box {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .balance-amount {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin: 5px 0 0 0;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            border-bottom: 2px solid #f1f5f9;
+            padding-bottom: 5px;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            color: #475569;
+        }
+
+        .alert {
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .alert-success { background: #dcfce7; color: #14532d; }
+        .alert-danger { background: #fee2e2; color: #7f1d1d; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="login-screen" class="card">
+        <h2>Iniciar Sesión</h2>
+        <p style="text-align: center; color: #64748b; font-size: 0.9rem;">Ingresa cualquier usuario y clave para ingresar</p>
+        
+        <div id="login-alert" class="alert alert-danger">Usuario o contraseña incorrectos.</div>
+        
+        <div class="form-group">
+            <label for="username">Usuario</label>
+            <input type="text" id="username" placeholder="ej. juan.perez">
+        </div>
+        <div class="form-group">
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" placeholder="••••••••">
+        </div>
+        <button onclick="handleLogin()">Entrar a mi Wallet</button>
+    </div>
+
+    <div id="wallet-screen" class="card hidden">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <span id="welcome-user" style="font-weight: bold;">Hola</span>
+            <button onclick="handleLogout()" style="width: auto; padding: 5px 10px; font-size: 0.8rem; background: #64748b;">Cerrar Sesión</button>
+        </div>
+
+        <div class="balance-box">
+            <span>Saldo Disponible (CLP)</span>
+            <p class="balance-amount">$<span id="balance-display">0</span></p>
+        </div>
+
+        <div id="wallet-alert" class="alert"></div>
+
+        <div class="section-title">Cargar Saldo</div>
+        <div class="form-group" style="display: flex; gap: 10px;">
+            <input type="number" id="deposit-amount" placeholder="Monto (ej: 10000)" min="1" step="1">
+            <button onclick="handleDeposit()" style="width: 120px; margin-top: 0;">Cargar</button>
+        </div>
+
+        <div class="section-title">Agregar Destinatario</div>
+        <div class="form-group" style="display: flex; gap: 10px;">
+            <input type="text" id="new-contact-name" placeholder="Nombre de la persona">
+            <button onclick="handleAddContact()" style="width: 120px; margin-top: 0;">Agregar</button>
+        </div>
+
+        <div class="section-title">Transferir fondos</div>
+        <div class="form-group">
+            <label for="select-contact">Destinatario</label>
+            <select id="select-contact">
+                <option value="">-- Selecciona un contacto --</option>
+            </select>
+        </div>
+        <div class="form-group" style="display: flex; gap: 10px;">
+            <input type="number" id="transfer-amount" placeholder="Monto a transferir" min="1" step="1">
+            <button onclick="handleTransfer()" style="width: 120px; margin-top: 0; background-color: var(--success);">Transferir</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // --- ESTADO DE LA APLICACIÓN ---
+    let balance = 50000; // Saldo inicial de ejemplo ($50.000 CLP)
+    let contacts = ["Mamá", "Pedro Soto", "Francisca Silva"]; 
+
+    // --- ELEMENTOS DEL DOM ---
+    const loginScreen = document.getElementById('login-screen');
+    const walletScreen = document.getElementById('wallet-screen');
+    const balanceDisplay = document.getElementById('balance-display');
+    const selectContact = document.getElementById('select-contact');
+    const walletAlert = document.getElementById('wallet-alert');
+
+    // --- LÓGICA DE NAVEGACIÓN Y LOGIN ---
+    function handleLogin() {
+        const user = document.getElementById('username').value.trim();
+        const pass = document.getElementById('password').value.trim();
+        const loginAlert = document.getElementById('login-alert');
+
+        if (user !== "" && pass !== "") {
+            loginAlert.style.display = 'none';
+            document.getElementById('welcome-user').innerText = `Hola, ${user}`;
+            
+            loginScreen.classList.add('hidden');
+            walletScreen.classList.remove('hidden');
+            
+            updateBalanceDisplay();
+            renderContacts();
+        } else {
+            loginAlert.style.display = 'block';
+        }
+    }
+
+    function handleLogout() {
+        document.getElementById('username').value = "";
+        document.getElementById('password').value = "";
+        walletScreen.classList.add('hidden');
+        loginScreen.classList.remove('hidden');
+    }
+
+    // --- LÓGICA DE LA WALLET ---
+    
+    // Formatea el saldo al estilo chileno (con puntos de miles y sin decimales)
+    function updateBalanceDisplay() {
+        balanceDisplay.innerText = Math.floor(balance).toLocaleString('es-CL');
+    }
+
+    function showAlert(message, type) {
+        walletAlert.innerText = message;
+        walletAlert.className = `alert alert-${type}`;
+        walletAlert.style.display = 'block';
+        
+        setTimeout(() => {
+            walletAlert.style.display = 'none';
+        }, 4000);
+    }
+
+    // 1. Cargar / Depositar Saldo
+    function handleDeposit() {
+        const depositInput = document.getElementById('deposit-amount');
+        const amount = parseInt(depositInput.value); // Usamos parseInt para números enteros
+
+        if (isNaN(amount) || amount <= 0) {
+            showAlert("Por favor, ingresa un monto válido.", "danger");
+            return;
+        }
+
+        balance += amount;
+        updateBalanceDisplay();
+        showAlert(`¡Carga exitosa! Has abonado $${amount.toLocaleString('es-CL')} CLP.`, "success");
+        depositInput.value = "";
+    }
+
+    // 2. Mostrar lista de destinatarios
+    function renderContacts() {
+        selectContact.innerHTML = '<option value="">-- Selecciona un contacto --</option>';
+        
+        contacts.forEach(contact => {
+            const option = document.createElement('option');
+            option.value = contact;
+            option.innerText = contact;
+            selectContact.appendChild(option);
+        });
+    }
+
+    // 3. Agregar Nuevo Destinatario
+    function handleAddContact() {
+        const contactInput = document.getElementById('new-contact-name');
+        const name = contactInput.value.trim();
+
+        if (name === "") {
+            showAlert("El nombre no puede estar vacío.", "danger");
+            return;
+        }
+
+        if (contacts.includes(name)) {
+            showAlert("Este contacto ya está en tu lista.", "danger");
+            return;
+        }
+
+        contacts.push(name);
+        renderContacts();
+        showAlert(`"${name}" ha sido agregado a tus destinatarios.`, "success");
+        contactInput.value = "";
+    }
+
+    // 4. Transferir Fondos
+    function handleTransfer() {
+        const contactSelected = selectContact.value;
+        const transferInput = document.getElementById('transfer-amount');
+        const amount = parseInt(transferInput.value);
+
+        if (!contactSelected) {
+            showAlert("Selecciona un destinatario para transferir.", "danger");
+            return;
+        }
+
+        if (isNaN(amount) || amount <= 0) {
+            showAlert("Ingresa un monto válido para transferir.", "danger");
+            return;
+        }
+
+        if (amount > balance) {
+            showAlert("Fondos insuficientes para completar la transacción.", "danger");
+            return;
+        }
+
+        balance -= amount;
+        updateBalanceDisplay();
+        showAlert(`Transferencia exitosa de $${amount.toLocaleString('es-CL')} CLP a ${contactSelected}.`, "success");
+        transferInput.value = "";
+        selectContact.value = "";
+    }
+</script>
+
+</body>
+</html>
